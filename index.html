@@ -1,89 +1,274 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Little Flash — Online Photobooth</title>
+<title>Little Flash.exe</title>
 <style>
-:root{--ink:#27232b;--pink:#f5d9e4;--cream:#fffaf6;--accent:#b65f83}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
-header{text-align:center;padding:28px 16px 14px}h1{font-family:Georgia,serif;font-weight:normal;font-size:clamp(2.2rem,6vw,3.5rem);margin:0}header p{margin:8px 0;color:#756b72}
-main{width:min(1000px,94%);margin:0 auto 40px}.studio{background:white;border:1px solid #eadde3;border-radius:22px;padding:16px;box-shadow:0 12px 35px #5a31400d}
-.stage{position:relative;background:#29252a;border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.placeholder{position:absolute;color:white;text-align:center;padding:20px}.placeholder strong{display:block;font-size:1.1rem;margin-bottom:8px}
-.stage.has-camera .placeholder{display:none}
-.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:16px 0 8px}
-button,select{font:inherit;border:1px solid #decbd4;border-radius:999px;padding:11px 17px;background:white;color:var(--ink);cursor:pointer}
-button.primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:bold}button:disabled{opacity:.45;cursor:not-allowed}
-.filters{display:flex;gap:9px;overflow-x:auto;padding:12px 2px 16px}.filter{min-width:100px;border-radius:14px;padding:9px 10px}.filter.active{outline:2px solid var(--accent);background:#fff2f7}
-.swatch{display:block;height:52px;border-radius:9px;margin-bottom:7px;background:linear-gradient(135deg,#d7a2ad,#5f7188)}
-.filter small{font-size:.83rem}.shots{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.shot{width:150px}.shot img{width:100%;border-radius:12px;display:block}.shot a{display:block;text-align:center;color:var(--accent);margin-top:7px;font-size:.9rem}
-.note{text-align:center;color:#756b72;font-size:.85rem;line-height:1.5;margin:15px 8px 0}
-#flash{position:absolute;inset:0;background:white;opacity:0;pointer-events:none}#flash.fire{animation:flash .25s}@keyframes flash{50%{opacity:1}}
-footer{text-align:center;color:#827780;font-size:.8rem;padding:0 16px 25px}
+:root{
+  --bg:#090a0f;--panel:#c6c6c6;--panel2:#a9a9a9;--ink:#101018;
+  --blue:#171b76;--blue2:#3039b5;--line:#f4f4f4;--shadow:#555;
+  --accent:#8794ff;--muted:#666;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#20243a 0,#0b0c12 52%,#050609 100%);color:#eee;font-family:Tahoma,Verdana,sans-serif;padding:22px 14px 36px}
+.shell{width:min(850px,100%);margin:0 auto;background:#bdbdbd;color:#101018;border:3px solid #f3f3f3;outline:2px solid #454545;box-shadow:0 18px 70px #000b, inset 0 0 0 2px #777;padding:5px}
+.titlebar{height:38px;background:linear-gradient(90deg,#11165e,#2937a9 70%,#12165c);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:4px 7px;font-weight:bold;letter-spacing:.3px}
+.brand{display:flex;align-items:center;gap:9px;font-size:18px}
+.brandmark{width:24px;height:24px;border:2px solid #fff;display:grid;place-items:center;font-size:15px;background:#5d246f}
+.winbuttons{display:flex;gap:5px}.winbuttons span{width:29px;height:25px;background:#c9c9c9;border:2px outset #fff;color:#111;display:grid;place-items:center;font-size:17px;line-height:1}
+.menu{display:flex;gap:24px;padding:7px 12px 9px;font-size:16px;text-decoration:underline}
+.toolbar{display:flex;align-items:center;justify-content:space-between;padding:2px 7px 10px;gap:8px}
+.retrobtn{font:inherit;font-size:16px;color:#111;background:#c8c8c8;border:2px outset #fff;box-shadow:1px 1px 0 #555;padding:9px 18px;min-width:92px;cursor:pointer}
+.retrobtn:active{border-style:inset}
+.sun{font-size:26px;line-height:1;color:#111;background:none;border:0;cursor:pointer}
+.stage{position:relative;background:#030306;border:4px ridge #eee;min-height:250px;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+#video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+#empty{color:#777;text-align:center;line-height:1.7;padding:24px;font-size:14px}
+#grain{pointer-events:none;position:absolute;inset:0;opacity:.15;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");mix-blend-mode:screen}
+#flashwash{position:absolute;inset:0;pointer-events:none;background:var(--flash,#fff);opacity:0;mix-blend-mode:screen}
+#countdown{position:absolute;color:white;font-size:72px;font-weight:bold;text-shadow:0 3px 15px #000;display:none}
+.stagebadge{position:absolute;top:9px;left:10px;color:#ddd;background:#0009;padding:4px 7px;font-size:11px;letter-spacing:1px}
+.filterbar{background:#c5c5c5;border:3px ridge #eee;margin-top:7px;padding:8px 8px 5px}
+.filters{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 10px;scrollbar-color:#777 #bbb}
+.filter{flex:0 0 104px;border:2px outset #eee;background:#aaa;padding:5px 5px 7px;cursor:pointer;text-align:center;color:#111;font-size:12px}
+.filter.active{border:2px inset #fff;background:#dedede;outline:2px solid #252b8e}
+.thumb{height:68px;background:linear-gradient(135deg,#222b45,#07080c);margin-bottom:6px;position:relative;overflow:hidden}
+.thumb:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 4px)}
+.thumb i{display:block;width:29px;height:43px;border-radius:50% 50% 42% 42%;background:linear-gradient(90deg,#16131b,#7d7482,#14131b);margin:13px auto 0;filter:blur(2px)}
+.filtername{font-weight:bold}
+.scrollhint{font-size:11px;color:#444;padding:0 2px 3px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.tab{font: bold 18px Tahoma;background:#c4c4c4;border:3px outset #eee;padding:12px;cursor:pointer;color:#111}
+.tab.active{border-style:inset;background:#ddd}
+.panel{display:none;background:#c4c4c4;border:3px ridge #eee;padding:12px;margin-top:6px;color:#111}
+.panel.active{display:block}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.control{background:#d0d0d0;border:1px solid #999;padding:10px}
+.control label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:bold;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:#252b8e}
+input[type=color]{width:48px;height:32px;padding:2px;border:2px inset #eee;background:#ddd;cursor:pointer}
+select{font:inherit;padding:6px;background:#ddd;border:2px inset #eee;color:#111;max-width:100%}
+.rowline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.actionrow{display:flex;gap:8px;flex-wrap:wrap;padding:10px 2px 2px}
+.actionrow .retrobtn{flex:1}
+.status{font-size:12px;color:#333;padding:7px 3px 2px;min-height:26px}
+.gallery{display:flex;gap:9px;overflow-x:auto;padding:9px 2px}
+.gallery img{height:112px;max-width:90px;object-fit:cover;border:4px ridge #eee;background:#111}
+.gallery:empty:after{content:"Your captured photos will appear here.";font-size:12px;color:#555}
+.small{font-size:11px;color:#444;line-height:1.5}
+.hidden{display:none!important}
+@media(max-width:560px){body{padding:10px 7px}.menu{gap:14px;font-size:14px}.controls{grid-template-columns:1fr}.retrobtn{min-width:70px;padding:8px 10px}.brand{font-size:15px}.stage{aspect-ratio:3/4;min-height:280px}.filter{flex-basis:94px}}
 </style>
 </head>
 <body>
-<header><h1>Little Flash</h1><p>Your tiny corner of the internet for cute pictures.</p></header>
-<main>
-<section class="studio">
-<div class="stage" id="stage">
-<video id="video" autoplay playsinline muted></video>
-<div class="placeholder"><strong>Your photobooth is ready.</strong>Allow camera access to start taking pictures.</div>
-<div id="flash"></div>
-</div>
-<div class="controls">
-<button class="primary" id="start">Turn on camera</button>
-<button id="snap" disabled>Take photo</button>
-<button id="switch" disabled>Switch camera</button>
-<select id="timer" aria-label="Photo timer"><option value="0">No timer</option><option value="3">3 second timer</option><option value="5">5 second timer</option></select>
-</div>
-<div class="filters" id="filters" aria-label="Photo filters">
-<button class="filter active" data-filter="none"><span class="swatch" style="filter:none"></span><small>Original</small></button>
-<button class="filter" data-filter="grayscale(1)"><span class="swatch" style="filter:grayscale(1)"></span><small>Mono</small></button>
-<button class="filter" data-filter="sepia(.75)"><span class="swatch" style="filter:sepia(.75)"></span><small>Vintage</small></button>
-<button class="filter" data-filter="saturate(1.8)"><span class="swatch" style="filter:saturate(1.8)"></span><small>Pop</small></button>
-<button class="filter" data-filter="contrast(1.25) brightness(1.08)"><span class="swatch" style="filter:contrast(1.25) brightness(1.08)"></span><small>Glow</small></button>
-<button class="filter" data-filter="hue-rotate(55deg) saturate(1.3)"><span class="swatch" style="filter:hue-rotate(55deg) saturate(1.3)"></span><small>Dream</small></button>
-<button class="filter" data-filter="sepia(.25) contrast(1.15) saturate(.8)"><span class="swatch" style="filter:sepia(.25) contrast(1.15) saturate(.8)"></span><small>Soft film</small></button>
-</div>
-<div><strong>Your photos</strong><div class="shots" id="shots"></div></div>
-<p class="note">Camera access works on a secure website (HTTPS) or localhost. Photos are created in your browser; this demo does not upload them anywhere.</p>
-</section>
+<main class="shell">
+  <header class="titlebar">
+    <div class="brand"><span class="brandmark">✿</span> Little Flash.exe</div>
+    <div class="winbuttons" aria-hidden="true"><span>−</span><span>□</span><span>×</span></div>
+  </header>
+  <nav class="menu"><span>File</span><span>Edit</span><span>View</span><span>Options</span><span>Help</span></nav>
+  <div class="toolbar">
+    <button class="retrobtn" id="backBtn">Back</button>
+    <button class="sun" id="quickFlash" title="Toggle flash effect">☼</button>
+    <button class="retrobtn" id="nextBtn">Next</button>
+  </div>
+  <section class="stage" id="stage">
+    <div id="empty">LITTLE FLASH CAMERA<br><span class="small">Press START CAMERA to begin your session.</span></div>
+    <video id="video" autoplay playsinline muted></video>
+    <div class="stagebadge" id="stagebadge">CAMERA OFFLINE</div>
+    <div id="grain"></div><div id="flashwash"></div><div id="countdown"></div>
+  </section>
+  <section class="filterbar">
+    <div class="filters" id="filters">
+      <button class="filter active" data-filter="webcam"><div class="thumb"><i></i></div><div class="filtername">Webcam 2004</div></button>
+      <button class="filter" data-filter="blue"><div class="thumb"><i></i></div><div class="filtername">Blue Haze</div></button>
+      <button class="filter" data-filter="night"><div class="thumb"><i></i></div><div class="filtername">Night Flash</div></button>
+      <button class="filter" data-filter="soft"><div class="thumb"><i></i></div><div class="filtername">Soft Focus</div></button>
+      <button class="filter" data-filter="vhs"><div class="thumb"><i></i></div><div class="filtername">VHS</div></button>
+      <button class="filter" data-filter="mac"><div class="thumb"><i></i></div><div class="filtername">Mac '86</div></button>
+      <button class="filter" data-filter="apple"><div class="thumb"><i></i></div><div class="filtername">Apple II</div></button>
+      <button class="filter" data-filter="mono"><div class="thumb"><i></i></div><div class="filtername">Mono</div></button>
+    </div>
+    <div class="scrollhint">◀ SCROLL TO BROWSE FILTERS ▶</div>
+  </section>
+  <div class="tabs">
+    <button class="tab active" data-panel="filterPanel">Filter</button>
+    <button class="tab" data-panel="editPanel">Edit</button>
+  </div>
+  <section class="panel active" id="filterPanel">
+    <div class="controls">
+      <div class="control">
+        <label for="brightness">Brightness <output id="brightnessVal">100%</output></label>
+        <input id="brightness" type="range" min="40" max="160" value="100">
+      </div>
+      <div class="control">
+        <label for="grainLevel">Digital grain <output id="grainVal">35%</output></label>
+        <input id="grainLevel" type="range" min="0" max="100" value="35">
+      </div>
+      <div class="control">
+        <label for="flashIntensity">Flash intensity <output id="flashVal">0%</output></label>
+        <input id="flashIntensity" type="range" min="0" max="100" value="0">
+      </div>
+      <div class="control">
+        <label>Flash colour</label>
+        <div class="rowline"><input id="flashColor" type="color" value="#a9c8ff"><span class="small">Choose any colour</span></div>
+      </div>
+    </div>
+    <div class="actionrow">
+      <button class="retrobtn" id="cameraBtn">START CAMERA</button>
+      <button class="retrobtn" id="switchBtn">FLIP CAMERA</button>
+      <button class="retrobtn" id="timerBtn">TIMER: OFF</button>
+    </div>
+    <div class="status" id="status">Ready. Camera access works on HTTPS or localhost.</div>
+  </section>
+  <section class="panel" id="editPanel">
+    <div class="controls">
+      <div class="control"><label for="stripCount">Photo strip</label><select id="stripCount"><option value="1">Single photo</option><option value="3" selected>3-photo strip</option><option value="4">4-photo strip</option></select></div>
+      <div class="control"><label for="frameStyle">Frame style</label><select id="frameStyle"><option value="black">Blackroom</option><option value="silver">Silver</option><option value="blue">Midnight blue</option><option value="white">Paper white</option></select></div>
+      <div class="control"><label for="stamp">Date stamp</label><select id="stamp"><option value="off">No date</option><option value="on">Add date</option></select></div>
+      <div class="control"><label for="sticker">Sticker</label><select id="sticker"><option value="none">None</option><option value="♥">Heart</option><option value="✦">Sparkle</option><option value="★">Star</option><option value="♡">Outline heart</option><option value="☾">Moon</option></select></div>
+    </div>
+    <div class="actionrow">
+      <button class="retrobtn" id="captureBtn">TAKE PHOTO</button>
+      <button class="retrobtn" id="stripBtn">MAKE PHOTO STRIP</button>
+      <button class="retrobtn" id="downloadBtn">DOWNLOAD LAST</button>
+    </div>
+    <div class="small">A strip takes the selected number of photos with a short pause between each shot. Photos stay in this browser session; nothing is uploaded.</div>
+    <div class="gallery" id="gallery"></div>
+  </section>
 </main>
-<footer>Made for fun · Little Flash Photobooth</footer>
 <script>
-const video=document.querySelector('#video'),stage=document.querySelector('#stage'),start=document.querySelector('#start'),snap=document.querySelector('#snap'),sw=document.querySelector('#switch'),timer=document.querySelector('#timer'),flash=document.querySelector('#flash');
-let stream=null,facing='user',filter='none';
-async function camera(){
- try{
-  if(stream) stream.getTracks().forEach(t=>t.stop());
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280}},audio:false});
-  video.srcObject=stream;video.style.filter=filter;stage.classList.add('has-camera');
-  snap.disabled=false;sw.disabled=false;start.textContent='Restart camera';
- }catch(e){alert('Camera could not start. Allow camera permission and open this page on HTTPS or localhost.');}
+const video=document.getElementById('video'), empty=document.getElementById('empty'), statusEl=document.getElementById('status');
+const stagebadge=document.getElementById('stagebadge'), grain=document.getElementById('grain'), flashwash=document.getElementById('flashwash');
+let stream=null, facing='user', timerSeconds=0, lastImage=null, busy=false, selected='webcam';
+const filterCSS={
+ webcam:'contrast(1.12) saturate(.72) brightness(.88) sepia(.10) hue-rotate(174deg) blur(.45px)',
+ blue:'contrast(1.08) saturate(.78) brightness(.94) hue-rotate(178deg) sepia(.12) blur(.35px)',
+ night:'contrast(1.25) saturate(.72) brightness(.76) hue-rotate(185deg) blur(.55px)',
+ soft:'contrast(.92) saturate(.82) brightness(1.02) blur(1.1px)',
+ vhs:'contrast(1.18) saturate(.85) brightness(.88) sepia(.08) hue-rotate(165deg)',
+ mac:'grayscale(1) contrast(1.35) brightness(1.05)',
+ apple:'grayscale(1) contrast(1.8) brightness(.82)',
+ mono:'grayscale(1) contrast(1.18) brightness(.92)'
+};
+function currentFilter(){return filterCSS[selected]||filterCSS.webcam}
+function updatePreview(){
+ const b=Number(document.getElementById('brightness').value);
+ video.style.filter=currentFilter()+` brightness(${b/100})`;
+ const g=Number(document.getElementById('grainLevel').value);
+ grain.style.opacity=(g/100*.58).toString();
+ const fi=Number(document.getElementById('flashIntensity').value);
+ const col=document.getElementById('flashColor').value;
+ flashwash.style.background=col; flashwash.style.opacity=(fi/100*.58).toString();
+ document.getElementById('brightnessVal').textContent=b+'%';
+ document.getElementById('grainVal').textContent=g+'%';
+ document.getElementById('flashVal').textContent=fi+'%';
 }
-start.addEventListener('click',camera);
-sw.addEventListener('click',()=>{facing=facing==='user'?'environment':'user';camera()});
-document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));
- b.classList.add('active');filter=b.dataset.filter;video.style.filter=filter;
-}));
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-snap.addEventListener('click',async()=>{
- snap.disabled=true;
- const seconds=Number(timer.value);
- if(seconds){for(let i=seconds;i>0;i--){snap.textContent=`${i}…`;await wait(1000)}}
- const canvas=document.createElement('canvas'),w=video.videoWidth,h=video.videoHeight;
- if(!w||!h){snap.disabled=false;snap.textContent='Take photo';return}
- canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
- ctx.save();ctx.translate(w,0);ctx.scale(-1,1);ctx.filter=filter;ctx.drawImage(video,0,0,w,h);ctx.restore();
- flash.classList.remove('fire');void flash.offsetWidth;flash.classList.add('fire');
- const url=canvas.toDataURL('image/png'),img=document.createElement('img');img.src=url;img.alt='Your photobooth picture';
- const item=document.createElement('div');item.className='shot';item.append(img);
- const link=document.createElement('a');link.href=url;link.download=`little-flash-${Date.now()}.png`;link.textContent='Download photo';item.append(link);
- document.querySelector('#shots').prepend(item);snap.textContent='Take photo';snap.disabled=false;
+document.querySelectorAll('.filter').forEach(btn=>{
+ const f=btn.dataset.filter;
+ btn.querySelector('.thumb').style.filter=filterCSS[f];
+ btn.addEventListener('click',()=>{
+  selected=f;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===btn));updatePreview();
+ });
 });
+['brightness','grainLevel','flashIntensity','flashColor'].forEach(id=>document.getElementById(id).addEventListener('input',updatePreview));
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));
+ document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.panel));
+}));
+async function startCamera(){
+ try{
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false});
+  video.srcObject=stream;video.style.display='block';empty.style.display='none';
+  stagebadge.textContent=facing==='user'?'FRONT CAMERA':'REAR CAMERA';
+  document.getElementById('cameraBtn').textContent='STOP CAMERA';
+  statusEl.textContent='Camera ready. Choose a filter and take your photo.';
+  updatePreview();
+ }catch(e){statusEl.textContent='Could not open camera. Allow camera permission and use the GitHub Pages HTTPS link. ('+e.name+')';}
+}
+document.getElementById('cameraBtn').addEventListener('click',()=>{
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;video.style.display='none';empty.style.display='block';stagebadge.textContent='CAMERA OFFLINE';document.getElementById('cameraBtn').textContent='START CAMERA';statusEl.textContent='Camera stopped.';}
+ else startCamera();
+});
+document.getElementById('switchBtn').addEventListener('click',()=>{facing=facing==='user'?'environment':'user';if(stream)startCamera();});
+document.getElementById('timerBtn').addEventListener('click',()=>{timerSeconds=timerSeconds===0?3:timerSeconds===3?5:0;document.getElementById('timerBtn').textContent='TIMER: '+(timerSeconds?timerSeconds+' SEC':'OFF');});
+document.getElementById('quickFlash').addEventListener('click',()=>{
+ const el=document.getElementById('flashIntensity');el.value=Number(el.value)>0?0:65;updatePreview();
+});
+document.getElementById('backBtn').addEventListener('click',()=>{document.querySelector('[data-panel="filterPanel"]').click();});
+document.getElementById('nextBtn').addEventListener('click',()=>{document.querySelector('[data-panel="editPanel"]').click();});
+function hexRgb(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]}
+function captureCanvas(){
+ const w=video.videoWidth||640,h=video.videoHeight||480;
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d');
+ if(facing==='user'){ctx.translate(w,0);ctx.scale(-1,1);}
+ ctx.filter=currentFilter()+` brightness(${Number(document.getElementById('brightness').value)/100})`;
+ ctx.drawImage(video,0,0,w,h);ctx.filter='none';
+ const flash=Number(document.getElementById('flashIntensity').value)/100*.58;
+ if(flash>0){ctx.fillStyle=`rgba(${hexRgb(document.getElementById('flashColor').value).join(',')},${flash})`;ctx.globalCompositeOperation='screen';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';}
+ const amount=Number(document.getElementById('grainLevel').value)/100;
+ if(amount>0){
+  const id=ctx.getImageData(0,0,w,h),d=id.data;
+  for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*amount*72;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}
+  ctx.putImageData(id,0,0);
+ }
+ // Tiny, almost-invisible blue signature watermark on every captured photo.
+ ctx.save();
+ ctx.globalAlpha = 0.14;
+ ctx.fillStyle = '#9bbdff';
+ ctx.font = '11px Georgia, serif';
+ ctx.textAlign = 'right';
+ ctx.textBaseline = 'bottom';
+ ctx.shadowColor = '#789fff';
+ ctx.shadowBlur = 2;
+ ctx.fillText('Vizard of Oz', w - Math.max(10, w * 0.012), h - Math.max(9, h * 0.012));
+ ctx.restore();
+ return canvas;
+}
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+async function countdown(){
+ for(let n=timerSeconds;n>0;n--){const c=document.getElementById('countdown');c.textContent=n;c.style.display='block';await wait(1000);}
+ document.getElementById('countdown').style.display='none';
+}
+function addToGallery(url){const img=document.createElement('img');img.src=url;img.alt='Captured Little Flash photo';document.getElementById('gallery').prepend(img);}
+async function takeOne(){
+ if(!stream){statusEl.textContent='Start the camera first.';return null;}
+ if(video.readyState<2){await wait(500);}
+ if(timerSeconds)await countdown();
+ const c=captureCanvas();const url=c.toDataURL('image/jpeg',.92);lastImage=url;addToGallery(url);return c;
+}
+document.getElementById('captureBtn').addEventListener('click',async()=>{
+ if(busy)return;busy=true;try{const c=await takeOne();if(c)statusEl.textContent='Photo captured. Use DOWNLOAD LAST to save it.';}finally{busy=false;}
+});
+function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click();}
+document.getElementById('downloadBtn').addEventListener('click',()=>{if(lastImage)download(lastImage,'little-flash-photo.jpg');else statusEl.textContent='Take a photo first.';});
+document.getElementById('stripBtn').addEventListener('click',async()=>{
+ if(busy)return;if(!stream){statusEl.textContent='Start the camera first.';return;}
+ busy=true;const count=Number(document.getElementById('stripCount').value);
+ try{
+  const shots=[];
+  for(let i=0;i<count;i++){statusEl.textContent=`Taking photo ${i+1} of ${count}...`;const c=await takeOne();if(c)shots.push(c);if(i<count-1)await wait(850);}
+  if(!shots.length)return;
+  const width=600,margin=24,gap=14,shotH= Math.round(width*3/4);
+  const height=margin*2+shots.length*shotH+(shots.length-1)*gap+58;
+  const out=document.createElement('canvas');out.width=width;out.height=height;
+  const ctx=out.getContext('2d');
+  const style=document.getElementById('frameStyle').value;
+  const bg={black:'#101116',silver:'#bfc1ca',blue:'#101b38',white:'#eeeae4'}[style];
+  ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
+  shots.forEach((shot,i)=>{const y=margin+i*(shotH+gap);ctx.drawImage(shot,margin,y,width-margin*2,shotH);});
+  const sticker=document.getElementById('sticker').value;
+  if(sticker!=='none'){ctx.font='42px Georgia';ctx.fillStyle=style==='white'?'#111':'#f3efff';ctx.fillText(sticker,width-68,height-22);}
+  if(document.getElementById('stamp').value==='on'){ctx.font='15px monospace';ctx.fillStyle=style==='white'?'#111':'#eee';ctx.fillText(new Date().toLocaleDateString(),margin,height-19);}
+  lastImage=out.toDataURL('image/jpeg',.94);addToGallery(lastImage);download(lastImage,'little-flash-photo-strip.jpg');
+  statusEl.textContent='Your photo strip is ready and downloaded.';
+ }finally{busy=false;}
+});
+updatePreview();
 </script>
 </body>
 </html>
