@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -144,14 +143,14 @@ const video=document.getElementById('video'), empty=document.getElementById('emp
 const stagebadge=document.getElementById('stagebadge'), grain=document.getElementById('grain'), flashwash=document.getElementById('flashwash');
 let stream=null, facing='user', timerSeconds=0, lastImage=null, busy=false, selected='webcam';
 const filterCSS={
- webcam:'contrast(1.12) saturate(.72) brightness(.88) sepia(.10) hue-rotate(174deg) blur(.45px)',
- blue:'contrast(1.08) saturate(.78) brightness(.94) hue-rotate(178deg) sepia(.12) blur(.35px)',
- night:'contrast(1.25) saturate(.72) brightness(.76) hue-rotate(185deg) blur(.55px)',
- soft:'contrast(.92) saturate(.82) brightness(1.02) blur(1.1px)',
- vhs:'contrast(1.18) saturate(.85) brightness(.88) sepia(.08) hue-rotate(165deg)',
- mac:'grayscale(1) contrast(1.35) brightness(1.05)',
- apple:'grayscale(1) contrast(1.8) brightness(.82)',
- mono:'grayscale(1) contrast(1.18) brightness(.92)'
+ webcam:'contrast(1.08) saturate(.68) brightness(.90) hue-rotate(190deg) blur(.65px)',
+ blue:'contrast(1.02) saturate(.62) brightness(.88) hue-rotate(202deg) blur(.85px)',
+ night:'contrast(1.16) saturate(.72) brightness(.78) hue-rotate(195deg) blur(.55px)',
+ soft:'contrast(.94) saturate(.82) brightness(1.01) blur(1.25px)',
+ vhs:'contrast(1.05) saturate(.76) brightness(.91) hue-rotate(188deg) blur(.8px)',
+ mac:'grayscale(1) contrast(1.12) brightness(.96) blur(.25px)',
+ apple:'grayscale(1) contrast(1.35) brightness(.86)',
+ mono:'grayscale(1) contrast(1.08) brightness(.92) blur(.45px)'
 };
 function currentFilter(){return filterCSS[selected]||filterCSS.webcam}
 function updatePreview(){
@@ -161,7 +160,7 @@ function updatePreview(){
  grain.style.opacity=(g/100*.58).toString();
  const fi=Number(document.getElementById('flashIntensity').value);
  const col=document.getElementById('flashColor').value;
- flashwash.style.background=col; flashwash.style.opacity=(fi/100*.58).toString();
+ flashwash.style.background=`radial-gradient(ellipse at 50% 46%, rgba(255,255,255,.72) 0%, ${col} 22%, transparent 76%)`; flashwash.style.opacity=(fi/100*.34).toString();
  document.getElementById('brightnessVal').textContent=b+'%';
  document.getElementById('grainVal').textContent=g+'%';
  document.getElementById('flashVal').textContent=fi+'%';
@@ -208,12 +207,28 @@ function captureCanvas(){
  if(facing==='user'){ctx.translate(w,0);ctx.scale(-1,1);}
  ctx.filter=currentFilter()+` brightness(${Number(document.getElementById('brightness').value)/100})`;
  ctx.drawImage(video,0,0,w,h);ctx.filter='none';
- const flash=Number(document.getElementById('flashIntensity').value)/100*.58;
- if(flash>0){ctx.fillStyle=`rgba(${hexRgb(document.getElementById('flashColor').value).join(',')},${flash})`;ctx.globalCompositeOperation='screen';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';}
+ if(['webcam','blue','night','vhs'].includes(selected)){
+  ctx.globalCompositeOperation='soft-light';
+  ctx.fillStyle=selected==='night'?'rgba(31,48,91,.18)':selected==='blue'?'rgba(66,91,145,.16)':'rgba(44,59,91,.13)';
+  ctx.fillRect(0,0,w,h);
+  ctx.globalCompositeOperation='source-over';
+ }
+ const flash=Number(document.getElementById('flashIntensity').value)/100;
+ if(flash>0){
+  const rgb=hexRgb(document.getElementById('flashColor').value);
+  const radius=Math.max(w,h)*.82;
+  const bloom=ctx.createRadialGradient(w*.5,h*.43,Math.min(w,h)*.025,w*.5,h*.43,radius);
+  bloom.addColorStop(0,`rgba(255,255,255,${flash*.30})`);
+  bloom.addColorStop(.22,`rgba(${rgb.join(',')},${flash*.20})`);
+  bloom.addColorStop(.62,`rgba(${rgb.join(',')},${flash*.07})`);
+  bloom.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=bloom;ctx.globalCompositeOperation='screen';ctx.fillRect(0,0,w,h);
+  ctx.globalCompositeOperation='source-over';
+ }
  const amount=Number(document.getElementById('grainLevel').value)/100;
  if(amount>0){
   const id=ctx.getImageData(0,0,w,h),d=id.data;
-  for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*amount*72;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}
+  for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*amount*38;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}
   ctx.putImageData(id,0,0);
  }
  // Tiny, almost-invisible blue signature watermark on every captured photo.
